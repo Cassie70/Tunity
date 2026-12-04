@@ -1,0 +1,4 @@
+<resources>
+
+    <style name="Theme.Tunity" parent="Theme.MaterialComponents.Light" />
+</resources>
