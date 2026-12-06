@@ -80,13 +80,13 @@ fun SemicircularTuningGauge(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(1.6f),
+            .aspectRatio(1.8f),
         contentAlignment = Alignment.BottomCenter
     ) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.6f)
+                .aspectRatio(1.8f)
         ) {
             val width = size.width
             val height = size.height
