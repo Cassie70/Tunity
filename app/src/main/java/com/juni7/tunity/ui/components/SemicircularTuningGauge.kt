@@ -129,54 +129,40 @@ fun SemicircularTuningGauge(
                 style = Stroke(width = strokeWidth * 1.15f, cap = StrokeCap.Butt)
             )
 
-            // 3. Draw Tick Marks along arc
-            val minorTicks = listOf(-40, -30, -20, -10, 10, 20, 30, 40)
-            minorTicks.forEach { cents ->
-                val tickAngleDeg = centerAngle + (cents / 50f) * 80f
-                val rad = Math.toRadians(tickAngleDeg.toDouble())
-                val innerR = radius - strokeWidth * 0.7f
-                val outerR = radius + strokeWidth * 0.7f
+            // 3. Draw Ticks at uniform 5-cent intervals (-50 to +50 cents, total 21 ticks)
+            val outerRadius = radius + 10.dp.toPx()
+            val majorTickLength = 16.dp.toPx()
+            val minorTickLength = 8.dp.toPx()
 
-                val p1 = Offset(
-                    (cx + innerR * cos(rad)).toFloat(),
-                    (cy + innerR * sin(rad)).toFloat()
-                )
-                val p2 = Offset(
-                    (cx + outerR * cos(rad)).toFloat(),
-                    (cy + outerR * sin(rad)).toFloat()
-                )
-                drawLine(
-                    color = onSurfaceVariantColor.copy(alpha = 0.35f),
-                    start = p1,
-                    end = p2,
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-            }
-
-            val majorTicks = listOf(-50, -25, 0, 25, 50)
-            majorTicks.forEach { cents ->
-                val tickAngleDeg = centerAngle + (cents / 50f) * 80f
-                val rad = Math.toRadians(tickAngleDeg.toDouble())
-                val innerR = radius - strokeWidth * 1.0f
-                val outerR = radius + strokeWidth * 1.0f
-
+            for (cents in -50..50 step 5) {
+                val isMajor = (cents % 25 == 0)
                 val isCenterTick = (cents == 0)
-                val tickColor = if (isCenterTick) Color(0xFF4CAF50) else onSurfaceColor.copy(alpha = 0.7f)
-                val tickWidth = if (isCenterTick) 4.dp.toPx() else 3.dp.toPx()
 
-                val p1 = Offset(
-                    (cx + innerR * cos(rad)).toFloat(),
-                    (cy + innerR * sin(rad)).toFloat()
-                )
-                val p2 = Offset(
-                    (cx + outerR * cos(rad)).toFloat(),
-                    (cy + outerR * sin(rad)).toFloat()
-                )
+                val tickLength = if (isMajor) majorTickLength else minorTickLength
+                val tickWidth = when {
+                    isCenterTick -> 3.5.dp.toPx()
+                    isMajor -> 3.dp.toPx()
+                    else -> 1.5.dp.toPx()
+                }
+
+                val tickColor = when {
+                    isCenterTick -> Color(0xFF4CAF50)
+                    isMajor -> onSurfaceColor.copy(alpha = 0.7f)
+                    else -> onSurfaceVariantColor.copy(alpha = 0.4f)
+                }
+
+                val tickAngleDeg = centerAngle + (cents / 50f) * (sweepAngle / 2f)
+                val angleRad = Math.toRadians(tickAngleDeg.toDouble())
+
+                val startX = (cx + outerRadius * cos(angleRad)).toFloat()
+                val startY = (cy + outerRadius * sin(angleRad)).toFloat()
+                val endX = (cx + (outerRadius - tickLength) * cos(angleRad)).toFloat()
+                val endY = (cy + (outerRadius - tickLength) * sin(angleRad)).toFloat()
+
                 drawLine(
                     color = tickColor,
-                    start = p1,
-                    end = p2,
+                    start = Offset(startX, startY),
+                    end = Offset(endX, endY),
                     strokeWidth = tickWidth,
                     cap = StrokeCap.Round
                 )
