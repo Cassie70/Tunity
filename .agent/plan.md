@@ -30,35 +30,31 @@ Características principales:
 - **Audio Capturing & Processing**: Android `AudioRecord` API paired with low-frequency pitch detection logic
 
 ## Implementation Steps
-**Total Duration:** 12m 35s
+**Total Duration:** 12h 30m 23s
 
-### Task_1_AudioPitchDetection: Implement audio permission handling, AudioRecord capture, low-frequency pitch detection algorithm (E1~41.2Hz to G2~98Hz), and ViewModel StateFlow pipeline.
+### Task_1_InstrumentModelsAndPitchDetector: Implement InstrumentMode, TuningNote models, and update pitch detector to support dynamic frequency ranges for Bass (E1-G2, 30-140Hz) and Guitar (E2-E4, 70-360Hz).
 - **Status:** COMPLETED
-- **Updates:** Implemented RECORD_AUDIO permission, YIN low-frequency pitch detection algorithm optimized for bass guitar notes (E1 41.20Hz, A1 55.00Hz, D2 73.42Hz, G2 98.00Hz), AudioRecord capture engine, TunerViewModel with StateFlow<TunerUiState>, and verified unit tests pass and app builds cleanly with assembleDebug.
+- **Updates:** Implemented InstrumentMode enum (BASS, GUITAR) with standard note sets (E1-G2 for bass, E2-E4 for guitar) and dynamic min/max frequency bounds. Refactored PitchDetector with sub-harmonic filtering and dynamic bounds. Added 19 unit tests that all pass cleanly.
 - **Acceptance Criteria:**
-  - RECORD_AUDIO permission configured and handled
-  - AudioRecord captures continuous audio stream
-  - Pitch detection accurately identifies low frequencies E1, A1, D2, G2
-  - ViewModel exposes real-time pitch state via StateFlow
-- **Duration:** 6m 17s
+  - InstrumentMode enum and TuningNote model created
+  - Pitch detector configured with dynamic min/max frequency bounds based on active instrument
+  - Unit tests pass for both bass and guitar note detection
 
-### Task_2_TunerUIAndGauge: Build Jetpack Compose UI with a semicircular visual tuning gauge indicator and display for note name and frequency, connected to the ViewModel.
+### Task_2_ViewModelAndUIInstrumentSelector: Update TunerViewModel and TunerScreen to add Instrument Mode toggle (Bass / Guitar), update string reference chips, and connect state flow.
 - **Status:** COMPLETED
-- **Updates:** Implemented Jetpack Compose UI in TunerScreen and SemicircularTuningGauge with custom Canvas arc gauge, indicator circle moving left/right/center based on pitch cents offset, dynamic pitch colors, note & Hz display, and microphone permission launcher. Verified assembleDebug and tests pass.
+- **Updates:** Implemented Instrument Mode Selector (SingleChoiceSegmentedButtonRow) in TunerScreen allowing users to switch between Bass and Guitar. Updated reference chips to dynamically display 4 bass notes or 6 guitar notes. Connected state management in TunerViewModel. All unit tests pass.
 - **Acceptance Criteria:**
-  - Semicircular dial gauge component rendered with indicator moving flat (left), sharp (right), and centered (in-tune)
-  - Display note name (E1, A1, D2, G2) and target frequency in Hz
-  - UI stays responsive with continuous real-time audio state updates
-- **Duration:** 4m 21s
+  - Instrument selector tab/segmented button rendered in TunerScreen
+  - TunerViewModel handles instrument mode switching and resets pitch hold on switch
+  - Reference note chips dynamically show 4 bass notes or 6 guitar notes
+- **Duration:** 12h 28m 13s
 
-### Task_3_RunAndVerify: Run the application, instruct critic_agent to verify application stability (no crashes), confirm alignment with user requirements, and report critical UI issues.
+### Task_3_VerificationAndTesting: Run unit tests, build assembleDebug, and instruct critic_agent to verify app deployment and instrument mode toggle.
 - **Status:** COMPLETED
-- **Updates:** Verified application with critic_agent. App builds and deploys cleanly, launches without crashes, renders semicircular gauge with animated indicator knob, note badge (E1, A1, D2, G2), target frequency, and real-time detected Hz display. Permission handling is verified. All acceptance criteria met.
+- **Updates:** Verified app with critic_agent on emulator. Multi-instrument support (Bajo and Guitarra toggle) tested cleanly without crashes. Verified 4 bass notes (E1, A1, D2, G2) and 6 guitar notes (E2, A2, D3, G3, B3, E4) render and toggle smoothly. All acceptance criteria met.
 - **Acceptance Criteria:**
-  - build pass
-  - app does not crash
-  - make sure all existing tests pass
-  - critic_agent verifies application stability and responsiveness
-  - confirm alignment with user requirements for bass tuner MVP
-- **Duration:** 1m 57s
+  - unit tests pass
+  - assembleDebug succeeds
+  - critic_agent verifies smooth toggle between Bass and Guitar without crashes
+- **Duration:** 2m 10s
 

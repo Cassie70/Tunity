@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
@@ -31,6 +34,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -46,10 +51,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,11 +65,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
-import com.juni7.tunity.audio.BassNote
+import com.juni7.tunity.model.InstrumentMode
 import com.juni7.tunity.ui.components.SemicircularTuningGauge
 import com.juni7.tunity.ui.theme.TunityTheme
 import com.juni7.tunity.viewmodel.TunerUiState
@@ -79,6 +88,7 @@ fun TunerScreen(
     val permissionState = rememberPermissionState(Manifest.permission.RECORD_AUDIO)
 
     val isPermissionGranted = permissionState.status.isGranted
+    var menuExpanded by remember { mutableStateOf(false) }
 
     // Sync permission state with ViewModel and trigger listening when granted
     LaunchedEffect(isPermissionGranted) {
@@ -108,19 +118,94 @@ fun TunerScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.MusicNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Text(
-                            text = "Tunity",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold
+                    Box {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { menuExpanded = true }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MusicNote,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(end = 6.dp)
                             )
-                        )
+                            Text(
+                                text = "Tunity 🎸",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = if (uiState.instrumentMode == InstrumentMode.BASS) "Bajo" else "Guitarra",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = "Select Instrument",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = "🎸 Bajo Eléctrico (4 Cuerdas)",
+                                        fontWeight = if (uiState.instrumentMode == InstrumentMode.BASS) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.selectInstrumentMode(InstrumentMode.BASS)
+                                    menuExpanded = false
+                                },
+                                leadingIcon = if (uiState.instrumentMode == InstrumentMode.BASS) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else null
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = "🎸 Guitarra Estándar (6 Cuerdas)",
+                                        fontWeight = if (uiState.instrumentMode == InstrumentMode.GUITAR) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.selectInstrumentMode(InstrumentMode.GUITAR)
+                                    menuExpanded = false
+                                },
+                                leadingIcon = if (uiState.instrumentMode == InstrumentMode.GUITAR) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else null
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -374,13 +459,17 @@ fun TunerContent(
             }
         }
 
-        // Standard Bass String Selection / Reference
+        // Dynamic String Selection / Reference Chips
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.Start
         ) {
+            val headerText = when (uiState.instrumentMode) {
+                InstrumentMode.BASS -> "BASS STRINGS (4-STRING)"
+                InstrumentMode.GUITAR -> "GUITAR STRINGS (6-STRING)"
+            }
             Text(
-                text = "STANDARD BASS STRINGS (4-STRING)",
+                text = headerText,
                 style = MaterialTheme.typography.labelSmall.copy(
                     letterSpacing = 1.sp,
                     fontWeight = FontWeight.Bold
@@ -389,18 +478,20 @@ fun TunerContent(
                 modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
             )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                BassNote.STANDARD_BASS_NOTES.forEach { note ->
-                    val isCurrentTarget = (uiState.targetNote == note.noteName)
+                uiState.instrumentMode.notes.forEach { note ->
+                    val isCurrentTarget = (uiState.isListening && uiState.detectedFrequency > 0f && uiState.targetNote == note.name)
                     FilterChip(
                         selected = isCurrentTarget,
                         onClick = { /* Auto-detected via audio, chip shows active note reference */ },
                         label = {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = note.noteName,
+                                    text = note.name,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
@@ -493,6 +584,26 @@ fun TunerScreenNoPermissionPreview() {
                 isListening = false
             ),
             hasPermission = false,
+            onRequestPermission = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TunerScreenGuitarModePreview() {
+    TunityTheme {
+        TunerContent(
+            uiState = TunerUiState(
+                instrumentMode = InstrumentMode.GUITAR,
+                detectedFrequency = 82.41f,
+                targetNote = "E2",
+                targetFrequency = 82.41f,
+                centsOffset = 0.0f,
+                hasPermission = true,
+                isListening = true
+            ),
+            hasPermission = true,
             onRequestPermission = {}
         )
     }

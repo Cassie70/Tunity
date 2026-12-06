@@ -3,8 +3,9 @@ package com.juni7.tunity.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.juni7.tunity.audio.AudioRecordSource
-import com.juni7.tunity.audio.BassNote
-import com.juni7.tunity.audio.BassPitchDetector
+import com.juni7.tunity.audio.TunerPitchDetector
+import com.juni7.tunity.model.InstrumentMode
+import com.juni7.tunity.model.TuningNote
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -18,10 +19,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
 class TunerViewModel(
-    private val pitchDetector: BassPitchDetector = BassPitchDetector(),
+    private val pitchDetector: TunerPitchDetector = TunerPitchDetector(),
     private val audioRecordSource: AudioRecordSource = AudioRecordSource(),
     private val pitchHoldMs: Long = DEFAULT_PITCH_HOLD_MS,
     private val smoothingAlpha: Float = DEFAULT_SMOOTHING_ALPHA,
@@ -54,12 +56,28 @@ class TunerViewModel(
     private var lastSmoothedCents: Float = 0f
 
     private val medianBuffer = ArrayDeque<Float>()
-    private var lockedTargetNote: BassNote? = null
+    private var lockedTargetNote: TuningNote? = null
 
     fun updatePermission(hasPermission: Boolean) {
         _uiState.update { it.copy(hasPermission = hasPermission) }
         if (!hasPermission) {
             stopListening()
+        }
+    }
+
+    fun selectInstrumentMode(mode: InstrumentMode) {
+        pitchDetector.setMode(mode)
+        resetPitchState()
+        val defaultNote = mode.notes.first()
+        _uiState.update { currentState ->
+            currentState.copy(
+                instrumentMode = mode,
+                targetNote = defaultNote.name,
+                targetFrequency = defaultNote.frequency,
+                detectedFrequency = 0f,
+                centsOffset = 0f,
+                isPitchHeld = false
+            )
         }
     }
 
@@ -75,7 +93,7 @@ class TunerViewModel(
         // Periodic ticker to clear pitch hold if silent for longer than pitchHoldMs
         tickerJob = viewModelScope.launch(ioDispatcher) {
             while (isActive) {
-                delay(100L)
+                delay(100L.milliseconds)
                 val state = _uiState.value
                 if (state.isListening && state.detectedFrequency > 0f) {
                     val currentTime = timeProvider()
@@ -89,7 +107,7 @@ class TunerViewModel(
         audioJob = viewModelScope.launch(ioDispatcher) {
             try {
                 val flow = audioRecordSource.audioStream()
-                val stream = if (samplePeriodMs > 0L) flow.sample(samplePeriodMs) else flow
+                val stream = if (samplePeriodMs > 0L) flow.sample(samplePeriodMs.milliseconds) else flow
 
                 stream.collect { pcmBuffer ->
                     val detectedFreq = pitchDetector.detectPitch(pcmBuffer)
@@ -111,13 +129,13 @@ class TunerViewModel(
                         }
 
                         // 3. Note Lock & Hysteresis
-                        val candidateMatch = BassNote.findNearestNote(smoothedFreq)
+                        val candidateMatch = _uiState.value.instrumentMode.findNearestNote(smoothedFreq)
                         if (candidateMatch != null) {
                             val activeNote = lockedTargetNote
                             val targetNoteToUse = if (activeNote == null) {
                                 candidateMatch.note
                             } else {
-                                val centsToLocked = BassNote.calculateCents(smoothedFreq, activeNote.frequency)
+                                val centsToLocked = InstrumentMode.calculateCents(smoothedFreq, activeNote.frequency)
                                 if (abs(centsToLocked) > NOTE_LOCK_HYSTERESIS_CENTS) {
                                     candidateMatch.note
                                 } else {
@@ -127,7 +145,7 @@ class TunerViewModel(
                             lockedTargetNote = targetNoteToUse
 
                             // Raw Cents relative to locked target note
-                            val rawCents = BassNote.calculateCents(smoothedFreq, targetNoteToUse.frequency)
+                            val rawCents = InstrumentMode.calculateCents(smoothedFreq, targetNoteToUse.frequency)
 
                             // Exponential Smoothing for Cents Offset
                             val smoothedCents = if (lastSmoothedFreq <= 0f || (currentTime - lastPitchTimeMs) >= pitchHoldMs) {
@@ -143,7 +161,7 @@ class TunerViewModel(
                             _uiState.update { currentState ->
                                 currentState.copy(
                                     detectedFrequency = smoothedFreq,
-                                    targetNote = targetNoteToUse.noteName,
+                                    targetNote = targetNoteToUse.name,
                                     targetFrequency = targetNoteToUse.frequency,
                                     centsOffset = smoothedCents,
                                     isPitchHeld = false

@@ -1,7 +1,7 @@
 package com.juni7.tunity.audio
 
-import kotlin.math.abs
-import kotlin.math.log2
+import com.juni7.tunity.model.InstrumentMode
+import com.juni7.tunity.model.TuningNote
 
 enum class BassNote(
     val noteName: String,
@@ -11,6 +11,8 @@ enum class BassNote(
     A1("A1", 55.00f),
     D2("D2", 73.42f),
     G2("G2", 98.00f);
+
+    fun toTuningNote(): TuningNote = InstrumentMode.BASS.notes.first { it.name == noteName }
 
     companion object {
         val STANDARD_BASS_NOTES = entries.toTypedArray()
@@ -22,34 +24,17 @@ enum class BassNote(
         )
 
         fun findNearestNote(detectedFrequency: Float): PitchMatch? {
-            if (detectedFrequency <= 0f || detectedFrequency.isNaN() || detectedFrequency.isInfinite()) {
-                return null
-            }
-
-            var closestNote = E1
-            var minCentsAbs = Float.MAX_VALUE
-            var closestCents = 0f
-
-            for (note in STANDARD_BASS_NOTES) {
-                val cents = calculateCents(detectedFrequency, note.frequency)
-                val absCents = abs(cents)
-                if (absCents < minCentsAbs) {
-                    minCentsAbs = absCents
-                    closestNote = note
-                    closestCents = cents
-                }
-            }
-
+            val match = InstrumentMode.BASS.findNearestNote(detectedFrequency) ?: return null
+            val bassNote = entries.firstOrNull { it.noteName == match.note.name } ?: E1
             return PitchMatch(
-                note = closestNote,
-                targetFrequency = closestNote.frequency,
-                centsOffset = closestCents
+                note = bassNote,
+                targetFrequency = match.targetFrequency,
+                centsOffset = match.centsOffset
             )
         }
 
         fun calculateCents(detectedFrequency: Float, targetFrequency: Float): Float {
-            if (detectedFrequency <= 0f || targetFrequency <= 0f) return 0f
-            return (1200.0 * log2((detectedFrequency / targetFrequency).toDouble())).toFloat()
+            return InstrumentMode.calculateCents(detectedFrequency, targetFrequency)
         }
     }
 }

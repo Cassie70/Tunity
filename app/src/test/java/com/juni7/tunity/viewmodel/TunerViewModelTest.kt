@@ -2,6 +2,7 @@ package com.juni7.tunity.viewmodel
 
 import com.juni7.tunity.audio.AudioRecordSource
 import com.juni7.tunity.audio.BassPitchDetector
+import com.juni7.tunity.model.InstrumentMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,33 @@ class TunerViewModelTest {
         assertFalse(state.hasPermission)
         assertFalse(state.isListening)
         assertFalse(state.isPitchHeld)
+    }
+
+    @Test
+    fun selectInstrumentMode_updatesUiStateAndDetectorBounds() {
+        // Initial state is BASS
+        assertEquals(InstrumentMode.BASS, viewModel.uiState.value.instrumentMode)
+        assertEquals("E1", viewModel.uiState.value.targetNote)
+        assertEquals(41.20f, viewModel.uiState.value.targetFrequency, 0.001f)
+
+        // Switch to GUITAR
+        viewModel.selectInstrumentMode(InstrumentMode.GUITAR)
+
+        val guitarState = viewModel.uiState.value
+        assertEquals(InstrumentMode.GUITAR, guitarState.instrumentMode)
+        assertEquals("E2", guitarState.targetNote)
+        assertEquals(82.41f, guitarState.targetFrequency, 0.001f)
+        assertEquals(0f, guitarState.detectedFrequency, 0.001f)
+        assertEquals(0f, guitarState.centsOffset, 0.001f)
+        assertFalse(guitarState.isPitchHeld)
+
+        // Switch back to BASS
+        viewModel.selectInstrumentMode(InstrumentMode.BASS)
+
+        val bassState = viewModel.uiState.value
+        assertEquals(InstrumentMode.BASS, bassState.instrumentMode)
+        assertEquals("E1", bassState.targetNote)
+        assertEquals(41.20f, bassState.targetFrequency, 0.001f)
     }
 
     @Test
@@ -116,6 +144,53 @@ class TunerViewModelTest {
         val stateAfterExpiration = testViewModel.uiState.value
         assertEquals(0f, stateAfterExpiration.detectedFrequency, 0.001f)
         assertFalse("Pitch hold should be cleared after timeout", stateAfterExpiration.isPitchHeld)
+
+        testViewModel.stopListening()
+    }
+
+    @Test
+    fun selectInstrumentMode_resetsPitchHoldState_whenPitchIsHeld() = runBlocking {
+        var mockTime = 1000L
+        val audioFlow = MutableSharedFlow<ShortArray>()
+
+        val fakeAudioSource = object : AudioRecordSource() {
+            override fun audioStream(): Flow<ShortArray> = audioFlow
+        }
+
+        val testViewModel = TunerViewModel(
+            pitchDetector = BassPitchDetector(),
+            audioRecordSource = fakeAudioSource,
+            pitchHoldMs = 2500L,
+            samplePeriodMs = 0L,
+            ioDispatcher = testDispatcher,
+            timeProvider = { mockTime }
+        )
+
+        testViewModel.updatePermission(true)
+        testViewModel.startListening()
+
+        // 1. Emit pitch to detect E1
+        val e1Buffer = generateSineWaveShorts(41.20f)
+        audioFlow.emit(e1Buffer)
+        assertTrue(testViewModel.uiState.value.detectedFrequency > 0f)
+
+        // 2. Emit silence to enter pitch hold state
+        mockTime = 1500L
+        val silentBuffer = ShortArray(8192) { 0 }
+        audioFlow.emit(silentBuffer)
+        assertTrue("Pitch should be held during silence", testViewModel.uiState.value.isPitchHeld)
+
+        // 3. Switch instrument mode to GUITAR while pitch is held
+        testViewModel.selectInstrumentMode(InstrumentMode.GUITAR)
+
+        // 4. Verify pitch hold is reset, detected frequency cleared, and target note updated
+        val stateAfterModeSwitch = testViewModel.uiState.value
+        assertEquals(InstrumentMode.GUITAR, stateAfterModeSwitch.instrumentMode)
+        assertEquals("E2", stateAfterModeSwitch.targetNote)
+        assertEquals(82.41f, stateAfterModeSwitch.targetFrequency, 0.001f)
+        assertEquals(0f, stateAfterModeSwitch.detectedFrequency, 0.001f)
+        assertEquals(0f, stateAfterModeSwitch.centsOffset, 0.001f)
+        assertFalse("Pitch hold should be reset when switching instrument mode", stateAfterModeSwitch.isPitchHeld)
 
         testViewModel.stopListening()
     }
