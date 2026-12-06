@@ -1,6 +1,7 @@
 package com.juni7.tunity.viewmodel
 
 import com.juni7.tunity.model.InstrumentMode
+import com.juni7.tunity.model.TuningStatus
 
 data class TunerUiState(
     val instrumentMode: InstrumentMode = InstrumentMode.BASS,
@@ -10,5 +11,14 @@ data class TunerUiState(
     val centsOffset: Float = 0f,
     val hasPermission: Boolean = false,
     val isListening: Boolean = false,
-    val isPitchHeld: Boolean = false
-)
+    val isPitchHeld: Boolean = false,
+) {
+    val tuningStatus: TuningStatus
+        get() = TuningStatus.fromState(
+            hasPermission = hasPermission,
+            isListening = isListening,
+            detectedFrequency = detectedFrequency,
+            centsOffset = centsOffset,
+            isPitchHeld = isPitchHeld
+        )
+}

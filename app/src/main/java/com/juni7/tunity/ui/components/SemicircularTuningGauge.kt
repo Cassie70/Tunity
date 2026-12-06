@@ -23,10 +23,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.juni7.tunity.R
 import com.juni7.tunity.ui.theme.TunityTheme
 import kotlin.math.abs
 import kotlin.math.cos
@@ -44,7 +46,7 @@ fun SemicircularTuningGauge(
     centsOffset: Float,
     isListening: Boolean,
     modifier: Modifier = Modifier,
-    inTuneThreshold: Float = 5.0f
+    inTuneThreshold: Float = 5.0f,
 ) {
     val targetCents = if (isListening) centsOffset.coerceIn(-50f, 50f) else 0f
     val animatedCents by animateFloatAsState(
@@ -57,8 +59,8 @@ fun SemicircularTuningGauge(
     )
 
     val absCents = abs(animatedCents)
-    val isInTune = isListening && absCents <= inTuneThreshold
-    val isClose = isListening && absCents <= 15.0f
+    val isInTune = isListening && (absCents <= inTuneThreshold)
+    val isClose = isListening && (absCents <= 15.0f)
 
     val baseColor = when {
         !isListening -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -248,7 +250,7 @@ fun SemicircularTuningGauge(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "♭ FLAT",
+                    text = stringResource(R.string.gauge_flat),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -256,7 +258,7 @@ fun SemicircularTuningGauge(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "IN TUNE",
+                    text = stringResource(R.string.gauge_in_tune),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -266,7 +268,7 @@ fun SemicircularTuningGauge(
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 Text(
-                    text = "SHARP ♯",
+                    text = stringResource(R.string.gauge_sharp),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -275,10 +277,12 @@ fun SemicircularTuningGauge(
                 )
             }
 
+            val centsSign = if (centsOffset >= 0) "+" else ""
+            val centsVal = centsOffset.roundToInt()
             val centsText = when {
-                !isListening -> "-- cents"
-                isInTune -> "In Tune! (${if (centsOffset >= 0) "+" else ""}${centsOffset.roundToInt()} cents)"
-                else -> "${if (centsOffset > 0) "+" else ""}${centsOffset.roundToInt()} cents"
+                !isListening -> stringResource(R.string.cents_no_signal)
+                isInTune -> stringResource(R.string.cents_in_tune_format, centsSign, centsVal)
+                else -> stringResource(R.string.cents_offset_format, if (centsOffset > 0) "+" else "", centsVal)
             }
 
             Text(

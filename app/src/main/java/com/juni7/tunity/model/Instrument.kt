@@ -1,5 +1,7 @@
 package com.juni7.tunity.model
 
+import androidx.annotation.StringRes
+import com.juni7.tunity.R
 import kotlin.math.abs
 import kotlin.math.log2
 
@@ -7,13 +9,15 @@ import kotlin.math.log2
  * Represents supported instruments for tuning along with their target notes and detector frequency bounds.
  */
 enum class InstrumentMode(
-    val displayName: String,
+    @get:StringRes val nameResId: Int,
+    @get:StringRes val fullNameResId: Int,
     val minFrequency: Float,
     val maxFrequency: Float,
     val notes: List<TuningNote>
 ) {
     BASS(
-        displayName = "Bass",
+        nameResId = R.string.instrument_bass,
+        fullNameResId = R.string.instrument_bass_full,
         minFrequency = 30.0f,
         maxFrequency = 140.0f,
         notes = listOf(
@@ -24,7 +28,8 @@ enum class InstrumentMode(
         )
     ),
     GUITAR(
-        displayName = "Guitar",
+        nameResId = R.string.instrument_guitar,
+        fullNameResId = R.string.instrument_guitar_full,
         minFrequency = 70.0f,
         maxFrequency = 360.0f,
         notes = listOf(

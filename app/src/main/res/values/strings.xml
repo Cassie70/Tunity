@@ -1,3 +1,57 @@
-<resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="TypographyEllipsis">
     <string name="app_name">Tunity</string>
+    <string name="app_title">Tunity 🎸</string>
+
+    <!-- Instruments -->
+    <string name="instrument_bass">Bass</string>
+    <string name="instrument_bass_full">Electric Bass (4 Strings)</string>
+    <string name="instrument_bass_dropdown">🎸 Electric Bass (4 Strings)</string>
+    <string name="instrument_guitar">Guitar</string>
+    <string name="instrument_guitar_full">Standard Guitar (6 Strings)</string>
+    <string name="instrument_guitar_dropdown">🎸 Standard Guitar (6 Strings)</string>
+
+    <!-- Tuning Status -->
+    <string name="status_listening">Listening...</string>
+    <string name="status_tuning">Tuning...</string>
+    <string name="status_tuning_held">Tuning... (Held)</string>
+    <string name="status_in_tune">In Tune!</string>
+    <string name="status_in_tune_held">In Tune! (Held)</string>
+    <string name="status_listening_stopped">Listening Stopped</string>
+    <string name="status_mic_permission_required">Microphone Permission Required</string>
+
+    <!-- Gauge & Tuning Labels -->
+    <string name="label_flat">FLAT</string>
+    <string name="label_in_tune">IN TUNE</string>
+    <string name="label_sharp">SHARP</string>
+    <string name="label_held">HELD</string>
+    <string name="gauge_flat">♭ FLAT</string>
+    <string name="gauge_in_tune">IN TUNE</string>
+    <string name="gauge_sharp">SHARP ♯</string>
+
+    <!-- Information & Headers -->
+    <string name="target_note_header">TARGET NOTE</string>
+    <string name="target_frequency_format">Target: %1$s Hz</string>
+    <string name="detected_pitch_header">Detected Pitch</string>
+    <string name="detected_pitch_format">%1$s Hz</string>
+    <string name="detected_pitch_zero">0.0 Hz</string>
+    <string name="unit_hz">Hz</string>
+    <string name="cents_in_tune_format">In Tune! (%1$s%2$d cents)</string>
+    <string name="cents_offset_format">%1$s%2$d cents</string>
+    <string name="cents_no_signal">-- cents</string>
+
+    <!-- Instrument String Section Headers -->
+    <string name="bass_strings_header">BASS STRINGS (4-STRING)</string>
+    <string name="guitar_strings_header">GUITAR STRINGS (6-STRING)</string>
+    <string name="string_number_format">String %1$d</string>
+
+    <!-- Permissions -->
+    <string name="perm_required_title">Microphone Permission Required</string>
+    <string name="perm_required_desc">Tunity needs microphone access to listen to your bass pitch in real-time.</string>
+    <string name="grant_permission">Grant Permission</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_select_instrument">Select Instrument</string>
+    <string name="cd_start_listening">Start Listening</string>
+    <string name="cd_stop_listening">Stop Listening</string>
 </resources>

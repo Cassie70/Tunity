@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="TypographyEllipsis">
+    <string name="app_name">Tunity</string>
+    <string name="app_title">Tunity 🎸</string>
+
+    <!-- Instruments -->
+    <string name="instrument_bass">Bajo</string>
+    <string name="instrument_bass_full">Bajo Eléctrico (4 Cuerdas)</string>
+    <string name="instrument_bass_dropdown">🎸 Bajo Eléctrico (4 Cuerdas)</string>
+    <string name="instrument_guitar">Guitarra</string>
+    <string name="instrument_guitar_full">Guitarra Estándar (6 Cuerdas)</string>
+    <string name="instrument_guitar_dropdown">🎸 Guitarra Estándar (6 Cuerdas)</string>
+
+    <!-- Tuning Status -->
+    <string name="status_listening">Escuchando...</string>
+    <string name="status_tuning">Ajustando...</string>
+    <string name="status_tuning_held">Ajustando... (Retenido)</string>
+    <string name="status_in_tune">¡Afinado!</string>
+    <string name="status_in_tune_held">¡Afinado! (Retenido)</string>
+    <string name="status_listening_stopped">Escucha Detenida</string>
+    <string name="status_mic_permission_required">Permiso de Micrófono Requerido</string>
+
+    <!-- Gauge & Tuning Labels -->
+    <string name="label_flat">BEMOL</string>
+    <string name="label_in_tune">AFINADO</string>
+    <string name="label_sharp">SOSTENIDO</string>
+    <string name="label_held">RETENIDO</string>
+    <string name="gauge_flat">♭ BEMOL</string>
+    <string name="gauge_in_tune">AFINADO</string>
+    <string name="gauge_sharp">SOSTENIDO ♯</string>
+
+    <!-- Information & Headers -->
+    <string name="target_note_header">NOTA OBJETIVO</string>
+    <string name="target_frequency_format">Objetivo: %1$s Hz</string>
+    <string name="detected_pitch_header">Tono Detectado</string>
+    <string name="detected_pitch_format">%1$s Hz</string>
+    <string name="detected_pitch_zero">0.0 Hz</string>
+    <string name="unit_hz">Hz</string>
+    <string name="cents_in_tune_format">¡Afinado! (%1$s%2$d cents)</string>
+    <string name="cents_offset_format">%1$s%2$d cents</string>
+    <string name="cents_no_signal">-- cents</string>
+
+    <!-- Instrument String Section Headers -->
+    <string name="bass_strings_header">CUERDAS DE BAJO (4 CUERDAS)</string>
+    <string name="guitar_strings_header">CUERDAS DE GUITARRA (6 CUERDAS)</string>
+    <string name="string_number_format">Cuerda %1$d</string>
+
+    <!-- Permissions -->
+    <string name="perm_required_title">Permiso de Micrófono Requerido</string>
+    <string name="perm_required_desc">Tunity necesita acceso al micrófono para escuchar el tono de tu bajo en tiempo real.</string>
+    <string name="grant_permission">Conceder Permiso</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_select_instrument">Seleccionar Instrumento</string>
+    <string name="cd_start_listening">Iniciar Escucha</string>
+    <string name="cd_stop_listening">Detener Escucha</string>
+</resources>

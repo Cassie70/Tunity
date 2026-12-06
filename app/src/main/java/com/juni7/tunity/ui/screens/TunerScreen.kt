@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,7 +72,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.juni7.tunity.R
 import com.juni7.tunity.model.InstrumentMode
+import com.juni7.tunity.model.TuningStatus
 import com.juni7.tunity.ui.components.SemicircularTuningGauge
 import com.juni7.tunity.ui.theme.TunityTheme
 import com.juni7.tunity.viewmodel.TunerUiState
@@ -134,7 +137,7 @@ fun TunerScreen(
                                 modifier = Modifier.padding(end = 6.dp)
                             )
                             Text(
-                                text = "Tunity 🎸",
+                                text = stringResource(R.string.app_title),
                                 style = MaterialTheme.typography.titleLarge.copy(
                                     fontWeight = FontWeight.Bold
                                 )
@@ -145,7 +148,7 @@ fun TunerScreen(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = if (uiState.instrumentMode == InstrumentMode.BASS) "Bajo" else "Guitarra",
+                                    text = stringResource(uiState.instrumentMode.nameResId),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.Bold
                                     ),
@@ -155,7 +158,7 @@ fun TunerScreen(
                             }
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Select Instrument",
+                                contentDescription = stringResource(R.string.cd_select_instrument),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -167,7 +170,7 @@ fun TunerScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "🎸 Bajo Eléctrico (4 Cuerdas)",
+                                        text = stringResource(R.string.instrument_bass_dropdown),
                                         fontWeight = if (uiState.instrumentMode == InstrumentMode.BASS) FontWeight.Bold else FontWeight.Normal
                                     )
                                 },
@@ -188,7 +191,7 @@ fun TunerScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "🎸 Guitarra Estándar (6 Cuerdas)",
+                                        text = stringResource(R.string.instrument_guitar_dropdown),
                                         fontWeight = if (uiState.instrumentMode == InstrumentMode.GUITAR) FontWeight.Bold else FontWeight.Normal
                                     )
                                 },
@@ -222,7 +225,9 @@ fun TunerScreen(
                         ) {
                             Icon(
                                 imageVector = if (uiState.isListening) Icons.Rounded.Mic else Icons.Rounded.MicOff,
-                                contentDescription = if (uiState.isListening) "Stop Listening" else "Start Listening",
+                                contentDescription = stringResource(
+                                    if (uiState.isListening) R.string.cd_stop_listening else R.string.cd_start_listening
+                                ),
                                 tint = if (uiState.isListening) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -286,13 +291,13 @@ fun TunerContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Microphone Permission Required",
+                        text = stringResource(R.string.perm_required_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Tunity needs microphone access to listen to your bass pitch in real-time.",
+                        text = stringResource(R.string.perm_required_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         textAlign = TextAlign.Center
@@ -304,25 +309,24 @@ fun TunerContent(
                             containerColor = MaterialTheme.colorScheme.error
                         )
                     ) {
-                        Text("Grant Permission")
+                        Text(stringResource(R.string.grant_permission))
                     }
                 }
             }
         }
 
         // Status Chip Feedback
-        val absCents = abs(uiState.centsOffset)
-        val isInTune = uiState.isListening && uiState.detectedFrequency > 0f && absCents <= 5.0f
-        val isTuning = uiState.isListening && uiState.detectedFrequency > 0f && !isInTune
-
-        val (statusText, statusColor, statusIcon) = when {
-            !hasPermission -> Triple("Mic Perms Required / Permiso Requerido", MaterialTheme.colorScheme.surfaceContainerHigh, Icons.Rounded.MicOff)
-            !uiState.isListening -> Triple("Listening Stopped / Pausado", MaterialTheme.colorScheme.surfaceContainerHigh, Icons.Rounded.MicOff)
-            isInTune && uiState.isPitchHeld -> Triple("Afinado (Retenido) / In Tune (Held)", Color(0xFF4CAF50), Icons.Rounded.CheckCircle)
-            isInTune -> Triple("Afinado / In Tune!", Color(0xFF4CAF50), Icons.Rounded.CheckCircle)
-            isTuning && uiState.isPitchHeld -> Triple("Ajustar (Retenido) / Tuning (Held)", Color(0xFFFFB74D), Icons.Rounded.Tune)
-            isTuning -> Triple("Ajustar / Tuning...", Color(0xFFFFB74D), Icons.Rounded.Tune)
-            else -> Triple("Escuchando... / Listening...", MaterialTheme.colorScheme.primary, Icons.Rounded.GraphicEq)
+        val tuningStatus = uiState.tuningStatus
+        val statusText = stringResource(tuningStatus.labelResId)
+        val (statusColor, statusIcon) = when (tuningStatus) {
+            TuningStatus.MIC_PERMISSION_REQUIRED, TuningStatus.LISTENING_STOPPED ->
+                Pair(MaterialTheme.colorScheme.surfaceContainerHigh, Icons.Rounded.MicOff)
+            TuningStatus.IN_TUNE_HELD, TuningStatus.IN_TUNE ->
+                Pair(Color(0xFF4CAF50), Icons.Rounded.CheckCircle)
+            TuningStatus.TUNING_HELD, TuningStatus.TUNING ->
+                Pair(Color(0xFFFFB74D), Icons.Rounded.Tune)
+            TuningStatus.LISTENING ->
+                Pair(MaterialTheme.colorScheme.primary, Icons.Rounded.GraphicEq)
         }
 
         Surface(
@@ -352,6 +356,9 @@ fun TunerContent(
         }
 
         // Target Note & Frequency Section
+        val absCents = abs(uiState.centsOffset)
+        val isInTune = uiState.isListening && uiState.detectedFrequency > 0f && absCents <= 5.0f
+
         val noteTextColor by animateColorAsState(
             targetValue = if (isInTune) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurface,
             label = "noteTextColor"
@@ -371,7 +378,7 @@ fun TunerContent(
                     .padding(vertical = 12.dp, horizontal = 16.dp)
             ) {
                 Text(
-                    text = "TARGET NOTE",
+                    text = stringResource(R.string.target_note_header),
                     style = MaterialTheme.typography.labelMedium.copy(
                         letterSpacing = 1.5.sp,
                         fontWeight = FontWeight.SemiBold
@@ -388,7 +395,10 @@ fun TunerContent(
                     color = noteTextColor
                 )
                 Text(
-                    text = String.format(Locale.US, "Target: %.2f Hz", uiState.targetFrequency),
+                    text = stringResource(
+                        R.string.target_frequency_format,
+                        String.format(Locale.US, "%.2f", uiState.targetFrequency)
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -418,14 +428,17 @@ fun TunerContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Detected Pitch",
+                    text = stringResource(R.string.detected_pitch_header),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 val freqDisplay = if (uiState.isListening && uiState.detectedFrequency > 0f) {
-                    String.format(Locale.US, "%.1f Hz", uiState.detectedFrequency)
+                    stringResource(
+                        R.string.detected_pitch_format,
+                        String.format(Locale.US, "%.1f", uiState.detectedFrequency)
+                    )
                 } else {
-                    "0.0 Hz"
+                    stringResource(R.string.detected_pitch_zero)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (uiState.isListening && uiState.isPitchHeld) {
@@ -435,7 +448,7 @@ fun TunerContent(
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Text(
-                                text = "HELD",
+                                text = stringResource(R.string.label_held),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -465,8 +478,8 @@ fun TunerContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val headerText = when (uiState.instrumentMode) {
-                InstrumentMode.BASS -> "BASS STRINGS (4-STRING)"
-                InstrumentMode.GUITAR -> "GUITAR STRINGS (6-STRING)"
+                InstrumentMode.BASS -> stringResource(R.string.bass_strings_header)
+                InstrumentMode.GUITAR -> stringResource(R.string.guitar_strings_header)
             }
             Text(
                 text = headerText,
