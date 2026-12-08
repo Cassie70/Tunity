@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -490,36 +489,43 @@ fun TunerContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 6.dp)
             )
-            FlowRow(
+            val itemsPerRow = if (uiState.instrumentMode == InstrumentMode.GUITAR) 3 else 4
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = if (uiState.instrumentMode == InstrumentMode.GUITAR) 3 else 4
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                uiState.instrumentMode.notes.forEach { note ->
-                    val isCurrentTarget = (uiState.isListening && uiState.detectedFrequency > 0f && uiState.targetNote == note.name)
-                    FilterChip(
-                        selected = isCurrentTarget,
-                        onClick = { /* Auto-detected via audio, chip shows active note reference */ },
-                        label = {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = note.name,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
-                                Text(
-                                    text = String.format(Locale.US, "%.1f", note.frequency),
-                                    fontSize = 10.sp
-                                )
-                            }
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
+                uiState.instrumentMode.notes.chunked(itemsPerRow).forEach { rowNotes ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        rowNotes.forEach { note ->
+                            val isCurrentTarget = (uiState.isListening && uiState.detectedFrequency > 0f && uiState.targetNote == note.name)
+                            FilterChip(
+                                selected = isCurrentTarget,
+                                onClick = { /* Auto-detected via audio, chip shows active note reference */ },
+                                label = {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = note.name,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                        Text(
+                                            text = String.format(Locale.US, "%.1f", note.frequency),
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
