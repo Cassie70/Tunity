@@ -6,11 +6,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -89,6 +92,7 @@ fun SemicircularTuningGauge(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1.8f)
+                .padding(bottom = 5.dp)
         ) {
             val width = size.width
             val height = size.height
@@ -224,16 +228,15 @@ fun SemicircularTuningGauge(
             )
         }
 
-        // Labels & Cents readout
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(bottom = 8.dp)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = stringResource(R.string.gauge_flat),
@@ -242,16 +245,6 @@ fun SemicircularTuningGauge(
                         letterSpacing = 1.sp
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.gauge_in_tune),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = Color(0xFF4CAF50),
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 Text(
                     text = stringResource(R.string.gauge_sharp),
@@ -270,15 +263,13 @@ fun SemicircularTuningGauge(
                 isInTune -> stringResource(R.string.cents_in_tune_format, centsSign, centsVal)
                 else -> stringResource(R.string.cents_offset_format, if (centsOffset > 0) "+" else "", centsVal)
             }
-
             Text(
                 text = centsText,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 ),
-                color = animatedIndicatorColor,
-                modifier = Modifier.padding(top = 4.dp)
+                color = animatedIndicatorColor
             )
         }
     }
