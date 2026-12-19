@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juni7.tunity.ui.screens.TunerScreen
 import com.juni7.tunity.ui.theme.TunityTheme
-import com.juni7.tunity.viewmodel.TunerViewModel
+import com.juni7.tunity.ui.screens.TunerViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

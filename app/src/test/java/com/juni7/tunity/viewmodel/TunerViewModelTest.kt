@@ -3,6 +3,7 @@ package com.juni7.tunity.viewmodel
 import com.juni7.tunity.audio.AudioRecordSource
 import com.juni7.tunity.audio.BassPitchDetector
 import com.juni7.tunity.model.InstrumentMode
+import com.juni7.tunity.ui.screens.TunerViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

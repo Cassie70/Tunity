@@ -1,4 +1,4 @@
-package com.juni7.tunity.viewmodel
+package com.juni7.tunity.ui.screens
 
 import com.juni7.tunity.model.InstrumentMode
 import com.juni7.tunity.model.TuningStatus

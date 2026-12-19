@@ -1,4 +1,4 @@
-package com.juni7.tunity.viewmodel
+package com.juni7.tunity.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

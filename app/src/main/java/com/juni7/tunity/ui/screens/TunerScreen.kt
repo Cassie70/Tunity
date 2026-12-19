@@ -1,6 +1,9 @@
 package com.juni7.tunity.ui.screens
 
 import android.Manifest
+import android.content.res.Configuration
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -75,8 +78,6 @@ import com.juni7.tunity.model.InstrumentMode
 import com.juni7.tunity.model.TuningStatus
 import com.juni7.tunity.ui.components.SemicircularTuningGauge
 import com.juni7.tunity.ui.theme.TunityTheme
-import com.juni7.tunity.viewmodel.TunerUiState
-import com.juni7.tunity.viewmodel.TunerViewModel
 import java.util.Locale
 import kotlin.math.abs
 
@@ -113,6 +114,19 @@ fun TunerScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Keep screen on while actively listening / tuning
+    val window = LocalActivity.current?.window
+    DisposableEffect(window, uiState.isListening) {
+        if (uiState.isListening) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            if (uiState.isListening) {
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
         }
     }
 
@@ -552,6 +566,29 @@ fun TunerScreenInTunePreview() {
 @Preview(showBackground = true)
 @Composable
 fun TunerScreenPitchHeldPreview() {
+    TunityTheme {
+        TunerContent(
+            uiState = TunerUiState(
+                detectedFrequency = 41.20f,
+                targetNote = "E1",
+                targetFrequency = 41.20f,
+                centsOffset = 0.0f,
+                hasPermission = true,
+                isListening = true,
+                isPitchHeld = true
+            ),
+            hasPermission = true,
+            onRequestPermission = {}
+        )
+    }
+}
+
+@Preview(
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    name = "DefaultPreviewDark"
+)
+@Composable
+fun TunerScreenPitchHeldPreviewDarkMode() {
     TunityTheme {
         TunerContent(
             uiState = TunerUiState(
